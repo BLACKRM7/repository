@@ -4,10 +4,9 @@ namespace Modules\Auth\Repositories;
 
 use App\Models\User;
 
-class AuthRepositoryInterface
+interface AuthRepositoryInterface
 {
-    public function create(array $data): User
-    {
-        return User::create($data);
-    }
+    public function findByEmail(string $email) : ?User;
+    public function create(array $data) : User;
+    public function findById(int $id) : ?User;
 }
