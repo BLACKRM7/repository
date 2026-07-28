@@ -6,7 +6,7 @@ use App\Modules\Product\Repositories\ProductRepositoryInterface;
 
 class ProductService
 {
-    protected $repository;
+    protected ProductRepositoryInterface $repository;
 
     public function __construct(ProductRepositoryInterface $repository)
     {

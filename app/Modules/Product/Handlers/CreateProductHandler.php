@@ -6,7 +6,7 @@ use Exception;
 
 class CreateProductHandler
 {
-    protected $service;
+    protected ProductService $service;
 
     public function __construct(ProductService $service)
     {
