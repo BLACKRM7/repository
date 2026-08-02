@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Auth\Repositories;
+namespace App\Modules\Auth\Repositories;
 
 use App\Models\User;
 
-class EloquentAuthRepository
+class EloquentAuthRepository implements AuthRepositoryInterface
 {
     public function findByEmail(string $email) : ?User 
     {

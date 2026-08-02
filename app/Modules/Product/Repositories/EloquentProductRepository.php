@@ -2,6 +2,7 @@
 namespace App\Modules\Product\Repositories;
 
 use App\Models\Product;
+use Override;
 
 class EloquentProductRepository implements ProductRepositoryInterface
 {
@@ -9,6 +10,12 @@ class EloquentProductRepository implements ProductRepositoryInterface
     public function getAll()
     {
         return Product::all();
+    }
+
+    #[Override]
+    public function show(int $id)
+    {
+        return Product::find($id);
     }
 
     public function create(array $data)

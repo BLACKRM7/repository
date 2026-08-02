@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Modules\Auth\Repositories\AuthRepositoryInterface;
-use Modules\Auth\Repositories\EloquentAuthRepository;
+use App\Modules\Auth\Repositories\AuthRepositoryInterface;
+use App\Modules\Auth\Repositories\EloquentAuthRepository;
+use Laravel\Laravel\Passport\Passport;
+use Laravel\Passport\Passport as LaravelPassport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        LaravelPassport::enablePasswordGrant();
+        LaravelPassport::tokensExpireIn(now()->addMinute(1));
     }
 }

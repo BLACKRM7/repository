@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Auth\Repositories;
+namespace App\Modules\Auth\Repositories;
 
 use App\Models\User;
 

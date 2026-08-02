@@ -15,9 +15,15 @@ class ProductService
 
     public function processNewProduct(array $data)
     {
+        $data['id'] = intval($data['id']);
         $data['name'] = strtoupper($data['name']);
         $data['sku'] = 'DJV-' . time(). '-'. rand(100, 999);
         
-        return $this->repository->create($data);    
+        return $this->repository->create($data);
+    }
+
+    public function getProduct(int $id)
+    {
+        return $this->repository->show($id);
     }
 }
