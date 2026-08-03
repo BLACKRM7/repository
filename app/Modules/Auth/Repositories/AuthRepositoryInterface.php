@@ -2,6 +2,7 @@
 
 namespace App\Modules\Auth\Repositories;
 
+
 use App\Models\User;
 
 interface AuthRepositoryInterface

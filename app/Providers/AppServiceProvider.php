@@ -3,37 +3,40 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passport\Passport;
+
+use App\Modules\Product\Repositories\ProductRepositoryInterface;
+use App\Modules\Product\Repositories\EloquentProductRepository;
 use App\Modules\Auth\Repositories\AuthRepositoryInterface;
 use App\Modules\Auth\Repositories\EloquentAuthRepository;
-use Laravel\Laravel\Passport\Passport;
-use Laravel\Passport\Passport as LaravelPassport;
+use App\Modules\Auth\Services\AuthService;
+use App\Modules\Auth\Services\AuthServiceImpl;
+
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        $this->app->bind
-        (
-            \App\Modules\Product\Repositories\ProductRepositoryInterface::class,
-            \App\Modules\Product\Repositories\EloquentProductRepository::class
+        $this->app->bind(
+            ProductRepositoryInterface::class,
+            EloquentProductRepository::class
         );
 
-        $this->app->bind
-        (
+        $this->app->bind(
             AuthRepositoryInterface::class,
-            EloquentAuthRepository::class,
+            EloquentAuthRepository::class
+        );
+
+        $this->app->bind(
+            AuthService::class,
+            AuthServiceImpl::class
         );
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        LaravelPassport::enablePasswordGrant();
-        LaravelPassport::tokensExpireIn(now()->addMinute(1));
+        Passport::enablePasswordGrant();
+        Passport::tokensExpireIn(now()->addMinutes(1));
+        Passport::refreshTokensExpireIn(now()->addDays(10));
     }
 }

@@ -2,11 +2,14 @@
 
 namespace App\Modules\Auth\Handlers;
 
+
+use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Services\AuthService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Exception;
 
 class AuthHandler extends Controller
 {
@@ -20,30 +23,35 @@ class AuthHandler extends Controller
     public function login(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required'
+            'email'    => 'required|email',
+            'password' => 'required',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => false, 'errors' => $validator->errors()], 422);
+            return response()->json([
+                'status' => false,
+                'errors' => $validator->errors()
+            ], 422);
         }
 
-        try {
-            $result = $this->AuthService->login($request->email, $request->password);
-
-            return response()->json([
-            'status'  => true,
-            'message' => 'Login berhasil!',
-            'data'    => $result['user'],
-            'token'   => $result['token'],
-        ], 200);
-        
-        } catch (Exception $e) {
+        if (!Auth::attempt($request->only('email', 'password'))) {
             return response()->json([
                 'status'  => false,
-                'message' => $e->getMessage()
+                'message' => 'Email atau password salah'
             ], 401);
         }
+
+        /** @var \App\Models\User $user */
+        $user  = Auth::user();
+        $token = $user->createToken('AuthToken')->accessToken;
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Login berhasil!',
+            'data'    => $user,
+            'token'   => $token,
+        ], 200);
+    
     }
 
     public function logout(Request $request)
@@ -60,29 +68,32 @@ class AuthHandler extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:6|confirmed',
+            'email' => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => false, 'errors' => $validator->errors()], 422);
-        }
-
-        try {
-            $result = $this->AuthService->register($request->all());
-
-            return response()->json([
-                'status' => true,
-                'message' => 'Register berhasil!',
-                'data' => $result['user'],
-                'token' => $result['token'],
-            ], 201);
-        } catch (Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => $e->getMessage()
-            ], 400);
+                'errors' => $validator->errors()
+            ], 422);
         }
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password)
+        ]);
+
+        $token = $user->createToken('AuthToken')->accessToken;
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Register berhasil!',
+            'data' => $user,
+            'token' => $token
+        ], 201);
+    
     }
 
     public function profile(Request $request)
