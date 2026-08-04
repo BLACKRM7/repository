@@ -1,6 +1,7 @@
 <?php
 namespace App\Modules\Product\Handlers;
 
+use Illuminate\Http\Request;
 use App\Modules\Product\Services\ProductService;
 use Exception;
 
@@ -13,10 +14,10 @@ class CreateProductHandler
         $this->service = $service;
     }
 
-    public function handle(array $requestData)
+    public function handle(Request $request)
     {
         try {
-            $product = $this->service->processNewProduct($requestData);
+            $product = $this->service->processNewProduct($request->all());
 
             return[
                 'status' => 'success',

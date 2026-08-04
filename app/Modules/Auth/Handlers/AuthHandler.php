@@ -41,7 +41,7 @@ class AuthHandler extends Controller
             ], 401);
         }
 
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user  = Auth::user();
         $token = $user->createToken('AuthToken')->accessToken;
 
